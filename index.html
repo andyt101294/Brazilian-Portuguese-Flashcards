@@ -2,216 +2,155 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Portuguese (Brazil) Flashcards</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      min-height: 100dvh;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      justify-content: center;
-      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    html, body {
+      height: 100dvh; width: 100%; overflow: hidden; background: #0f172a; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; display: flex; justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
-    .app { width: 100%; max-width: 600px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-    .top-bar { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    h1 { color: #ffdf00; font-size: 1.5rem; text-align: center; }
-    .deck-bar { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-    select { padding: 6px 12px; border-radius: 8px; border: 2px solid #ffdf00; font-size: 0.9rem; font-weight: 600; background: #002776; color: #fff; cursor: pointer; }
-    .meta { text-align: center; color: #ffdf00; font-weight: 600; font-size: 0.88rem; }
+    .app { width: 100%; max-width: 600px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    h1 { color: #ffdf00; font-size: 1.35rem; }
+    .deck { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+    select { padding: 5px 10px; border-radius: 8px; border: 2px solid #ffdf00; font-size: 0.88rem; font-weight: 600; background: #002776; color: #fff; }
+    .meta { text-align: center; color: #ffdf00; font-weight: 600; font-size: 0.85rem; }
     .card {
-      position: relative; overflow: hidden; background: #009c3b; border: 4px solid #ffdf00; border-radius: 16px;
-      padding: 24px; min-height: 200px; display: flex; align-items: center; justify-content: center; text-align: center;
+      position: relative; overflow: hidden; flex: 1; min-height: 0; background: #009c3b; border: 4px solid #ffdf00;
+      border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center; text-align: center;
       font-size: 1.65rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.4); cursor: pointer; user-select: none;
-      white-space: pre-wrap; touch-action: pan-y; transition: transform 0.15s ease, opacity 0.15s ease;
+      white-space: pre-wrap; touch-action: none; transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .flag-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .card-text { position: relative; z-index: 1; background: rgba(0,156,59,0.95); color: #ffdf00; border: 2px solid #ffdf00; padding: 10px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); max-width: 88%; }
-    .bottom-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .hint { text-align: center; color: rgba(255,255,255,0.8); font-size: 0.78rem; }
-    button { padding: 10px 24px; border: none; border-radius: 10px; background: #ffdf00; color: #002776; font-size: 0.95rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
-    button:active { transform: scale(0.97); }
-    .status { text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.65); min-height: 1.1em; }
-    .status.error { color: #ffdf00; font-weight: 600; }
-
+    .flag { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .text { position: relative; z-index: 1; background: rgba(0,156,59,0.95); color: #ffdf00; border: 2px solid #ffdf00; padding: 10px 20px; border-radius: 12px; max-width: 88%; }
+    .bot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .hint { color: rgba(255,255,255,0.8); font-size: 0.75rem; }
+    .btns { display: flex; gap: 12px; }
+    button { padding: 9px 20px; border: none; border-radius: 10px; background: #ffdf00; color: #002776; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    button.speak { background: #002776; color: #ffdf00; border: 2px solid #ffdf00; }
+    .status { font-size: 0.72rem; color: rgba(255,255,255,0.65); min-height: 1em; }
     @media (orientation: landscape) and (max-height: 500px) {
-      .app { max-width: 780px; gap: 8px; }
-      .top-bar { flex-direction: row; justify-content: space-between; }
-      h1 { font-size: 1.2rem; }
-      .card { min-height: 150px; flex: 1; font-size: 1.5rem; }
-      .bottom-bar { flex-direction: row; justify-content: space-between; }
+      .app { max-width: 820px; gap: 6px; }
+      .top, .bot { flex-direction: row; justify-content: space-between; }
+      h1 { font-size: 1.15rem; }
+      .hint { display: none; }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="top-bar">
+    <header class="top">
       <h1>Portuguese (Brazil)</h1>
-      <div class="deck-bar">
-        <label for="deckSelect"><strong>Deck:</strong></label>
-        <select id="deckSelect"><option value="ALL">All Cards</option></select>
-      </div>
+      <div class="deck"><label for="deckSel"><strong>Deck:</strong></label><select id="deckSel"><option value="ALL">All Cards</option></select></div>
     </header>
-
     <div class="meta" id="meta">Loading...</div>
-
     <div class="card" id="card">
-      <svg class="flag-bg" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="flag" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
         <rect width="300" height="200" fill="#009c3b" />
         <polygon points="150,18 278,100 150,182 22,100" fill="#ffdf00" />
         <circle cx="150" cy="100" r="52" fill="#002776" />
-        <path d="M 98 92 Q 150 76 202 106" stroke="#ffffff" stroke-width="8" fill="none" />
+        <path d="M 98 92 Q 150 76 202 106" stroke="#fff" stroke-width="8" fill="none" />
       </svg>
-      <span class="card-text" id="cardText">Loading flashcards...</span>
+      <span class="text" id="txt">Loading flashcards...</span>
     </div>
-
-    <footer class="bottom-bar">
+    <footer class="bot">
       <div class="hint">Tap to flip • Swipe left/right to switch</div>
-      <button id="shuffleBtn">Shuffle</button>
-      <div class="status" id="status"></div>
+      <div class="btns"><button class="speak" id="spk">🔊 Speak</button><button id="shf">Shuffle</button></div>
+      <div class="status" id="sts"></div>
     </footer>
   </main>
 
   <script>
-    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
-    const els = {
-      deck: document.getElementById('deckSelect'),
-      meta: document.getElementById('meta'),
-      card: document.getElementById('card'),
-      text: document.getElementById('cardText'),
-      status: document.getElementById('status'),
-      shuffle: document.getElementById('shuffleBtn')
+    const URL = 'https://google.com';
+    const $ = id => document.getElementById(id);
+    let all = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]'), active = [], deck = localStorage.getItem('selectedDeck') || 'ALL';
+    let idx = 0, back = false, tx = 0, ty = 0, swiped = false;
+
+    const speak = () => {
+      if (!active.length || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const raw = back ? active[idx].back : active[idx].front;
+      const u = new SpeechSynthesisUtterance(raw.replace(/\//g, back ? ' ou ' : ' or '));
+      u.lang = back ? 'pt-BR' : 'en-US'; u.rate = 0.9;
+      speechSynthesis.speak(u);
     };
 
-    let allCards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
-    let activeCards = [];
-    let selectedDeck = localStorage.getItem('selectedDeck') || 'ALL';
-    let index = 0, showBack = false, touchX = 0, touchY = 0, swiped = false;
-
-    const setStatus = (msg, err = false) => {
-      els.status.textContent = msg;
-      els.status.className = err ? 'status error' : 'status';
+    const render = () => {
+      if (!active.length) { $('meta').textContent = '0 cards'; $('txt').textContent = 'No cards'; return; }
+      idx = (idx + active.length) % active.length;
+      const c = active[idx];
+      $('txt').textContent = back ? c.back : c.front;
+      $('meta').textContent = `Card ${idx + 1} of ${active.length} • ${c.deck} (${back ? 'Back' : 'Front'})`;
     };
 
-    function render() {
-      if (!activeCards.length) {
-        els.meta.textContent = '0 cards loaded';
-        els.text.textContent = 'No cards in this deck';
-        return;
-      }
-      index = (index + activeCards.length) % activeCards.length;
-      const c = activeCards[index];
-      els.text.textContent = showBack ? c.back : c.front;
-      els.meta.textContent = `Card ${index + 1} of ${activeCards.length} • ${c.deck} (${showBack ? 'Back' : 'Front'})`;
-    }
-
-    function applyDeck(reset = true) {
-      activeCards = selectedDeck === 'ALL' ? [...allCards] : allCards.filter(c => c.deck === selectedDeck);
-      if (reset) { index = 0; showBack = false; }
+    const filter = (reset = true) => {
+      active = deck === 'ALL' ? [...all] : all.filter(c => c.deck === deck);
+      if (reset) { idx = 0; back = false; }
       render();
-    }
+    };
 
-    function updateDecks() {
-      const decks = [...new Set(allCards.map(c => c.deck))];
-      els.deck.innerHTML = `<option value="ALL">All Cards (${allCards.length})</option>` +
-        decks.map(d => `<option value="${d}">${d} (${allCards.filter(c => c.deck === d).length})</option>`).join('');
-      if (selectedDeck !== 'ALL' && !decks.includes(selectedDeck)) selectedDeck = 'ALL';
-      els.deck.value = selectedDeck;
-      applyDeck(false);
-    }
+    const buildDecks = () => {
+      const list = [...new Set(all.map(c => c.deck))];
+      $('deckSel').innerHTML = `<option value="ALL">All Cards (${all.length})</option>` +
+        list.map(d => `<option value="${d}">${d} (${all.filter(c => c.deck === d).length})</option>`).join('');
+      if (deck !== 'ALL' && !list.includes(deck)) deck = 'ALL';
+      $('deckSel').value = deck;
+      filter(false);
+    };
 
-    function parseCSV(text) {
-      const rows = []; let row = [], cell = '', inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i], next = text[i + 1];
-        if (inQuotes) {
-          if (ch === '"' && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') inQuotes = false;
-          else cell += ch;
-        } else if (ch === '"') inQuotes = true;
-        else if (ch === ',') { row.push(cell.trim()); cell = ''; }
-        else if (ch === '\n' || ch === '\r') {
-          if (ch === '\r' && next === '\n') i++;
-          row.push(cell.trim()); rows.push(row); row = []; cell = '';
-        } else cell += ch;
+    const parseCSV = t => {
+      const rows = []; let r = [], c = '', q = false;
+      for (let i = 0; i < t.length; i++) {
+        const ch = t[i], nx = t[i + 1];
+        if (q) { if (ch === '"' && nx === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ',') { r.push(c.trim()); c = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && nx === '\n') i++; r.push(c.trim()); rows.push(r); r = []; c = ''; }
+        else c += ch;
       }
-      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
-      return rows.reduce((acc, cols, i) => {
-        const [front = '', back = '', deck = 'General'] = cols.map(s => s.trim());
-        if (front && back && !(i === 0 && front.toLowerCase() === 'front' && back.toLowerCase() === 'back')) {
-          acc.push({ front, back, deck: deck || 'General' });
-        }
-        return acc;
+      if (c || r.length) { r.push(c.trim()); rows.push(r); }
+      return rows.reduce((a, cols, i) => {
+        const [f = '', b = '', d = 'General'] = cols.map(s => s.trim());
+        if (f && b && !(i === 0 && f.toLowerCase() === 'front' && b.toLowerCase() === 'back')) a.push({ front: f, back: b, deck: d || 'General' });
+        return a;
       }, []);
-    }
+    };
 
     async function sync() {
-      setStatus('Syncing...');
-      const url = `${SHEET_URL}&t=${Date.now()}`;
+      $('sts').textContent = 'Syncing...';
+      const target = `${URL}&t=${Date.now()}`;
       try {
-        let res = await fetch(url).catch(() => null);
-        if (!res || !res.ok) res = await fetch(`https://allorigins.win{encodeURIComponent(url)}`);
+        let res = await fetch(target).catch(() => null);
+        if (!res || !res.ok) res = await fetch(`https://allorigins.win{encodeURIComponent(target)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const csv = await res.text();
-        if (csv.trim().startsWith('<')) return setStatus('Sync error: received webpage instead of CSV.', true);
+        if (csv.trim().startsWith('<')) return ($('sts').textContent = 'Sync error: received webpage');
         const fresh = parseCSV(csv);
-        if (!fresh.length) return setStatus('No valid cards found.', true);
-        allCards = fresh;
-        localStorage.setItem('cachedFlashcards', JSON.stringify(allCards));
-        updateDecks();
-        setStatus(`Synced ${allCards.length} cards • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-      } catch (e) {
-        setStatus(`Offline mode (${e.message})`);
-        updateDecks();
-      }
+        if (!fresh.length) return ($('sts').textContent = 'No cards found');
+        all = fresh; localStorage.setItem('cachedFlashcards', JSON.stringify(all)); buildDecks();
+        $('sts').textContent = `Synced ${all.length} cards • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      } catch (e) { $('sts').textContent = `Offline (${e.message})`; buildDecks(); }
     }
 
-    els.deck.addEventListener('change', () => {
-      selectedDeck = els.deck.value;
-      localStorage.setItem('selectedDeck', selectedDeck);
-      applyDeck(true);
-    });
-
-    els.shuffle.addEventListener('click', () => {
-      for (let i = activeCards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [activeCards[i], activeCards[j]] = [activeCards[j], activeCards[i]];
-      }
-      index = 0; showBack = false; render();
-    });
-
-    els.card.addEventListener('touchstart', e => {
-      touchX = e.changedTouches[0].screenX;
-      touchY = e.changedTouches[0].screenY;
-      swiped = false;
-    }, { passive: true });
-
-    els.card.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].screenX - touchX;
-      const dy = e.changedTouches[0].screenY - touchY;
+    $('spk').onclick = speak;
+    $('deckSel').onchange = () => { deck = $('deckSel').value; localStorage.setItem('selectedDeck', deck); filter(true); };
+    $('shf').onclick = () => {
+      for (let i = active.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [active[i], active[j]] = [active[j], active[i]]; }
+      idx = 0; back = false; render();
+    };
+    $('card').addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; ty = e.changedTouches[0].screenY; swiped = false; }, { passive: true });
+    $('card').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - tx, dy = e.changedTouches[0].screenY - ty;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-        swiped = true;
-        els.card.style.transform = `translateX(${dx < 0 ? -18 : 18}px)`;
-        els.card.style.opacity = '0.6';
-        setTimeout(() => {
-          index += dx < 0 ? 1 : -1;
-          showBack = false;
-          render();
-          els.card.style.transform = 'translateX(0)';
-          els.card.style.opacity = '1';
-        }, 120);
+        swiped = true; $('card').style.transform = `translateX(${dx < 0 ? -18 : 18}px)`; $('card').style.opacity = '0.6';
+        setTimeout(() => { idx += dx < 0 ? 1 : -1; back = false; render(); $('card').style.transform = ''; $('card').style.opacity = '1'; }, 120);
       }
     }, { passive: true });
+    $('card').onclick = () => { if (!swiped) { back = !back; render(); if (back) speak(); } swiped = false; };
 
-    els.card.addEventListener('click', () => {
-      if (!swiped) { showBack = !showBack; render(); }
-      swiped = false;
-    });
-
-    updateDecks();
-    sync();
+    buildDecks(); sync();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>
 </body>
