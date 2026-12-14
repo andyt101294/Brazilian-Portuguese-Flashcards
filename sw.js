@@ -1,8 +1,8 @@
-const CACHE_NAME = 'flashcards-offline-v33';
+const CACHE_NAME = 'flashcards-offline-v35';
 const ASSETS = [
   './',
   './index.html',
-  'https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg'
+  './Brazil.png'
 ];
 
 self.addEventListener('install', (event) => {
