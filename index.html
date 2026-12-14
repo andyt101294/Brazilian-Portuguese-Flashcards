@@ -63,7 +63,7 @@
   </main>
 
   <script>
-    const URL = 'https://google.com';
+    const URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
     const $ = id => document.getElementById(id);
     let all = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]'), active = [], deck = localStorage.getItem('selectedDeck') || 'ALL';
     let idx = 0, back = false, tx = 0, ty = 0, swiped = false;
