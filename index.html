@@ -19,7 +19,7 @@
 <body>
   <h1>Flashcards</h1>
   <div class="meta" id="meta">Waiting for Google Sheet...</div>
-  <div class="card" id="card" onclick="flipCard()">Paste your published Google Sheet CSV link below</div>
+  <div class="card" id="card" onclick="flipCard()">Loading flashcards...</div>
 
   <div class="controls">
     <button class="secondary" onclick="prevCard()">Previous</button>
@@ -35,11 +35,12 @@
   <div class="status" id="status"></div>
 
   <script>
-    // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK INSIDE THE QUOTES BELOW:
     const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
 
     let cards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
-    let savedUrl = localStorage.getItem('googleSheetCsvUrl') || DEFAULT_SHEET_URL;
+    let storedUrl = (localStorage.getItem('googleSheetCsvUrl') || '').trim();
+    // Always fall back to DEFAULT_SHEET_URL unless a valid custom CSV URL was saved
+    let savedUrl = storedUrl.includes('output=csv') ? storedUrl : DEFAULT_SHEET_URL;
     let index = 0;
     let showBack = false;
 
@@ -137,7 +138,7 @@
 
         const csvText = await res.text();
         if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
-          setStatus('Error: Link returned a webpage instead of CSV. Check Publish to Web settings.', true);
+          setStatus('Error: Link returned a webpage instead of CSV.', true);
           return;
         }
 
@@ -149,6 +150,7 @@
 
         cards = freshCards;
         localStorage.setItem('cachedFlashcards', JSON.stringify(cards));
+        localStorage.setItem('googleSheetCsvUrl', url);
         index = 0;
         showBack = false;
         render();
