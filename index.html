@@ -135,9 +135,10 @@
     // Render cached cards immediately for offline support, then fetch live updates
     render();
     if (savedUrl) syncFromSheet(savedUrl);
+     if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
   </script>
 </body>
 </html>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
-    }
