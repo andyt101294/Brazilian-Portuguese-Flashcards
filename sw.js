@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcards-offline-v37';
+const CACHE_NAME = 'flashcards-offline-v39';
 const ASSETS = [
   './',
   './index.html',
