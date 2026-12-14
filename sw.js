@@ -1,8 +1,9 @@
-const CACHE_NAME = 'flashcards-offline-v35';
+const CACHE_NAME = 'flashcards-offline-v37';
 const ASSETS = [
   './',
   './index.html',
-  './Brazil.png'
+  './Brazil.png',
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -21,7 +22,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('https://google.com') || event.request.url.includes('allorigins.win')) return;
+  if (event.request.url.includes('docs.google.com') || event.request.url.includes('allorigins.win')) return;
 
   event.respondWith(
     fetch(event.request)
