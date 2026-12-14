@@ -36,7 +36,7 @@
 
   <script>
     // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK INSIDE THE QUOTES BELOW:
-    const DEFAULT_SHEET_URL = '';
+    const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
 
     let cards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
     let savedUrl = localStorage.getItem('googleSheetCsvUrl') || DEFAULT_SHEET_URL;
