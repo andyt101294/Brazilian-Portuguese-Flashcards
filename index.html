@@ -171,14 +171,10 @@
 
     async function syncFromSheet() {
       setStatus('Syncing...');
-      const targetUrl = SHEET_URL + (SHEET_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+      const targetUrl = SHEET_URL + '&t=' + Date.now();
 
       try {
-        let res = await fetch(targetUrl).catch(() => null);
-        if (!res || !res.ok) {
-          const proxy = ['https://allorigins.win', 'raw?url='].join('/');
-          res = await fetch(proxy + encodeURIComponent(targetUrl));
-        }
+        const res = await fetch(targetUrl);
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
         const csvText = await res.text();
