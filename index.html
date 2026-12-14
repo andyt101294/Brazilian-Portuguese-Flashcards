@@ -12,10 +12,12 @@
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0f172a;color:#fff;font-family:-apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
     .app{width:100%;max-width:600px;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-    .top,.bot{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;position:relative;z-index:10}
-    h1{color:#ffdf00;font-size:1.25rem;line-height:1.1}
-    .deck{display:flex;align-items:center;gap:6px;font-size:.85rem}
-    select{position:relative;z-index:20;padding:6px 12px;border-radius:8px;border:2px solid #ffdf00;font-size:.9rem;font-weight:600;background:#002776;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-appearance:menulist;appearance:menulist}
+    .top,.bot{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;position:relative;z-index:10;width:100%}
+    h1{color:#ffdf00;font-size:1.25rem;line-height:1.1;flex-shrink:0}
+    .pills{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .pills::-webkit-scrollbar{display:none}
+    .pill{padding:5px 12px;border-radius:999px;border:2px solid #ffdf00;background:#002776;color:#fff;font-size:.8rem;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;flex-shrink:0}
+    .pill.active{background:#ffdf00;color:#002776;font-weight:700}
     .meta{text-align:center;color:#ffdf00;font-weight:600;font-size:.8rem;flex-shrink:0}
     .card{position:relative;z-index:1;overflow:hidden;flex:1;min-height:0;background:#009c3b url('./Brazil.png') center/cover no-repeat;border:3px solid #ffdf00;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:1.5rem;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;user-select:none;white-space:pre-wrap;touch-action:none;transition:transform .15s,opacity .15s}
     .text{background:rgba(0,156,59,.92);color:#ffdf00;border:2px solid #ffdf00;padding:8px 16px;border-radius:10px;max-width:90%}
@@ -23,19 +25,19 @@
     .res.ok{border-color:#4ade80;color:#4ade80}.res.no{border-color:#f87171;color:#fca5a5}
     .hint{color:rgba(255,255,255,.75);font-size:.7rem}
     .btns{display:flex;gap:8px;justify-content:center}
-    button{padding:7px 14px;border:none;border-radius:8px;background:#ffdf00;color:#002776;font-size:.85rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+    button.act{padding:7px 14px;border:none;border-radius:8px;background:#ffdf00;color:#002776;font-size:.85rem;font-weight:700;cursor:pointer;touch-action:manipulation}
     button.alt{background:#002776;color:#ffdf00;border:2px solid #ffdf00}
     button.on{background:#dc2626;color:#fff;border-color:#fff}
     .sts{font-size:.68rem;color:rgba(255,255,255,.6);min-height:1em}
-    @media(orientation:landscape)and(max-height:500px){.app{max-width:840px;gap:4px}.top,.bot{flex-direction:row;justify-content:space-between}h1{font-size:1.05rem}.meta{font-size:.75rem}.hint{display:none}}
+    @media(orientation:landscape)and(max-height:500px){.app{max-width:840px;gap:4px}.top,.bot{flex-direction:row;justify-content:space-between}.pills{max-width:65%}h1{font-size:1.05rem}.meta{font-size:.75rem}.hint{display:none}}
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="top"><h1>Portuguese (Brazil)</h1><div class="deck"><label for="sel"><strong>Deck:</strong></label><select id="sel"><option value="ALL">All Cards</option></select></div></header>
+    <header class="top"><h1>Portuguese (Brazil)</h1><div class="pills" id="pills"></div></header>
     <div class="meta" id="meta">Loading...</div>
     <div class="card" id="card"><span class="text" id="txt">Loading flashcards...</span><div class="res" id="res"></div></div>
-    <footer class="bot"><div class="hint">Tap to flip • Swipe left/right to switch</div><div class="btns"><button class="alt" id="spk">🔊 Speak</button><button class="alt" id="mic">🎤 Practice</button><button id="shf">Shuffle</button></div><div class="sts" id="sts"></div></footer>
+    <footer class="bot"><div class="hint">Tap to flip • Swipe left/right to switch</div><div class="btns"><button class="act alt" id="spk">🔊 Speak</button><button class="act alt" id="mic">🎤 Practice</button><button class="act" id="shf">Shuffle</button></div><div class="sts" id="sts"></div></footer>
   </main>
   <script>
     const SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
@@ -63,10 +65,23 @@
     };
     const render=(hide=true)=>{if(hide)$('res').style.display='none';if(!active.length){$('meta').textContent='0 cards';$('txt').textContent='No cards';return}idx=(idx+active.length)%active.length;const c=active[idx];$('txt').textContent=back?c.back:c.front;$('meta').textContent=`Card ${idx+1} of ${active.length} • ${c.deck} (${back?'Back':'Front'})`};
     const filter=(reset=true)=>{active=deck==='ALL'?[...all]:all.filter(c=>c.deck===deck);if(reset){idx=0;back=false}render()};
-    const buildDecks=()=>{const list=[...new Set(all.map(c=>c.deck))];$('sel').innerHTML=`<option value="ALL">All Cards (${all.length})</option>`+list.map(d=>`<option value="${d}">${d} (${all.filter(c=>c.deck===d).length})</option>`).join('');if(deck!=='ALL'&&!list.includes(deck))deck='ALL';$('sel').value=deck;filter(false)};
+    const buildDecks=()=>{
+      const list=[...new Set(all.map(c=>c.deck))];
+      if(deck!=='ALL'&&!list.includes(deck))deck='ALL';
+      const items=[{id:'ALL',label:`All (${all.length})`},...list.map(d=>({id:d,label:`${d} (${all.filter(c=>c.deck===d).length})`}))];
+      $('pills').innerHTML='';
+      items.forEach(item=>{
+        const b=document.createElement('button');
+        b.className=`pill${deck===item.id?' active':''}`;
+        b.textContent=item.label;
+        b.onclick=()=>{deck=item.id;localStorage.setItem('selectedDeck',deck);buildDecks();filter(true)};
+        $('pills').appendChild(b);
+      });
+      filter(false);
+    };
     const parseCSV=t=>{const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i],nx=t[i+1];if(q){if(ch==='"'&&nx==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c.trim());c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&nx==='\n')i++;r.push(c.trim());rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c.trim());rows.push(r)}return rows.reduce((a,cols,i)=>{const[f='',b='',d='General']=cols.map(s=>s.trim());if(f&&b&&!(i===0&&f.toLowerCase()==='front'&&b.toLowerCase()==='back'))a.push({front:f,back:b,deck:d||'General'});return a},[])};
     async function sync(){$('sts').textContent='Syncing...';const target=`${SHEET_URL}&t=${Date.now()}`;try{let res=await fetch(target).catch(()=>null);if(!res||!res.ok)res=await fetch(`https://allorigins.win{encodeURIComponent(target)}`);if(!res.ok)throw new Error(`HTTP ${res.status}`);const csv=await res.text();if(csv.trim().startsWith('<'))return($('sts').textContent='Sync error');const fresh=parseCSV(csv);if(!fresh.length)return($('sts').textContent='No cards');all=fresh;localStorage.setItem('cachedFlashcards',JSON.stringify(all));buildDecks();$('sts').textContent=`Synced ${all.length} cards • ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`}catch(e){$('sts').textContent=`Offline (${e.message})`;buildDecks()}}
-    $('spk').onclick=speak;$('mic').onclick=practice;$('sel').onchange=()=>{deck=$('sel').value;localStorage.setItem('selectedDeck',deck);filter(true)};
+    $('spk').onclick=speak;$('mic').onclick=practice;
     $('shf').onclick=()=>{for(let i=active.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[active[i],active[j]]=[active[j],active[i]]}idx=0;back=false;render()};
     $('card').addEventListener('touchstart',e=>{tx=e.changedTouches[0].screenX;ty=e.changedTouches[0].screenY;swiped=false},{passive:true});
     $('card').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-tx,dy=e.changedTouches[0].screenY-ty;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){swiped=true;$('card').style.transform=`translateX(${dx<0?-18:18}px)`;$('card').style.opacity='.6';setTimeout(()=>{idx+=dx<0?1:-1;back=false;render();$('card').style.transform='';$('card').style.opacity='1'},120)}},{passive:true});
