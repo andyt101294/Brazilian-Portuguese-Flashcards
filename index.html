@@ -11,7 +11,7 @@
     select { padding: 8px 14px; border-radius: 8px; border: 2px solid #ffdf00; font-size: 0.95rem; font-weight: 600; background: #002776; color: #fff; cursor: pointer; }
     .card { position: relative; overflow: hidden; background: #009c3b; border: 4px solid #ffdf00; border-radius: 16px; padding: 36px 24px; min-height: 210px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.65rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.4); cursor: pointer; user-select: none; margin-bottom: 16px; white-space: pre-wrap; touch-action: pan-y; transition: transform 0.15s ease, opacity 0.15s ease; }
     .flag-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .card-text { position: relative; z-index: 1; background: rgba(255,255,255,0.92); color: #002776; padding: 12px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 85%; }
+    .card-text { position: relative; z-index: 1; background: rgba(0, 156, 59, 0.95); color: #ffdf00; border: 2px solid #ffdf00; padding: 12px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); max-width: 85%; }
     .controls { display: flex; justify-content: center; margin-bottom: 16px; }
     button { padding: 12px 26px; border: none; border-radius: 10px; background: #ffdf00; color: #002776; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
     .meta { text-align: center; color: #ffdf00; font-weight: 600; font-size: 0.92rem; margin-bottom: 12px; }
@@ -41,7 +41,7 @@
   <div class="status" id="status"></div>
 
   <script>
-    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
+    const SHEET_URL = 'https://google.com';
     let allCards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
     let activeCards = [];
     let selectedDeck = localStorage.getItem('selectedDeck') || 'ALL';
