@@ -6,7 +6,7 @@
   <title>Live Google Sheets Flashcards</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; background: #f6f7f9; color: #1a1a1a; }
-    .card { background: #fff; border-radius: 12px; padding: 36px 24px; min-height: 160px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.4rem; box-shadow: 0 4px 14px rgba(0,0,0,0.08); cursor: pointer; user-select: none; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 36px 24px; min-height: 160px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.4rem; box-shadow: 0 4px 14px rgba(0,0,0,0.08); cursor: pointer; user-select: none; margin-bottom: 16px; white-space: pre-wrap; }
     .controls, .sync-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
     button { padding: 10px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 0.95rem; cursor: pointer; }
     button.secondary { background: #e5e7eb; color: #111827; }
@@ -35,7 +35,7 @@
   <div class="status" id="status"></div>
 
   <script>
-    // Optional: Paste your CSV link inside the quotes below so it's built into the file
+    // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK INSIDE THE QUOTES BELOW:
     const DEFAULT_SHEET_URL = '';
 
     let cards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
@@ -67,16 +67,57 @@
     }
 
     function parseCSV(text) {
-      const lines = text.split(/\r?\n/);
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell.trim());
+            cell = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        rows.push(row);
+      }
+
       const parsed = [];
-      lines.forEach((line, i) => {
-        if (!line.trim()) return;
-        const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s =>
-          s.replace(/^"|"$/g, '').replace(/""/g, '"').trim()
-        );
-        if (cols.length >= 2 && cols[0] && cols[1]) {
-          if (i === 0 && cols[0].toLowerCase() === 'front' && cols[1].toLowerCase() === 'back') return;
-          parsed.push({ front: cols[0], back: cols[1] });
+      rows.forEach((cols, i) => {
+        const validCols = cols.filter(c => c !== '');
+        if (validCols.length >= 2) {
+          if (i === 0 && validCols[0].toLowerCase() === 'front' && validCols[1].toLowerCase() === 'back') return;
+          parsed.push({ front: validCols[0], back: validCols[1] });
         }
       });
       return parsed;
@@ -85,16 +126,24 @@
     async function syncFromSheet(url) {
       if (!url) return;
       setStatus('Syncing with Google Sheets...');
-      try {
-        // Cache-busting timestamp ensures fresh edits appear immediately
-        const fetchUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
-        const res = await fetch(fetchUrl);
-        if (!res.ok) throw new Error('Could not reach sheet');
-        const csvText = await res.text();
-        const freshCards = parseCSV(csvText);
+      const targetUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
 
+      try {
+        let res = await fetch(targetUrl).catch(() => null);
+        if (!res || !res.ok) {
+          res = await fetch('https://allorigins.win' + encodeURIComponent(targetUrl));
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const csvText = await res.text();
+        if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
+          setStatus('Error: Link returned a webpage instead of CSV. Check Publish to Web settings.', true);
+          return;
+        }
+
+        const freshCards = parseCSV(csvText);
         if (!freshCards.length) {
-          setStatus('Connected, but no valid two-column rows were found.', true);
+          setStatus('Connected, but found 0 rows with two filled columns.', true);
           return;
         }
 
@@ -105,7 +154,7 @@
         render();
         setStatus(`Synced ${cards.length} cards (${new Date().toLocaleTimeString()})`);
       } catch (err) {
-        setStatus('Sync failed. Make sure the link is published as CSV.', true);
+        setStatus('Offline or sync failed (' + err.message + ')', true);
         render();
       }
     }
@@ -132,13 +181,12 @@
     function nextCard() { if (cards.length) { index++; showBack = false; render(); } }
     function prevCard() { if (cards.length) { index--; showBack = false; render(); } }
 
-    // Render cached cards immediately for offline support, then fetch live updates
     render();
     if (savedUrl) syncFromSheet(savedUrl);
-     if ('serviceWorker' in navigator) {
+
+    if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
-
   </script>
 </body>
 </html>
