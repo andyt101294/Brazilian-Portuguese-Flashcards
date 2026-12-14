@@ -176,7 +176,8 @@
       try {
         let res = await fetch(targetUrl).catch(() => null);
         if (!res || !res.ok) {
-          res = await fetch('https://allorigins.win' + encodeURIComponent(targetUrl));
+          const proxy = ['https://allorigins.win', 'raw?url='].join('/');
+          res = await fetch(proxy + encodeURIComponent(targetUrl));
         }
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
