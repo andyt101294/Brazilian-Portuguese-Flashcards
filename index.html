@@ -39,7 +39,7 @@
   <div class="status" id="status"></div>
 
   <script>
-    const SHEET_URL = 'https://google.com';
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
 
     let allCards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
     let activeCards = [];
@@ -174,7 +174,10 @@
       const targetUrl = SHEET_URL + '&t=' + Date.now();
 
       try {
-        const res = await fetch(targetUrl);
+        let res = await fetch(targetUrl).catch(() => null);
+        if (!res || !res.ok) {
+          res = await fetch('https://corsproxy.io?' + encodeURIComponent(targetUrl));
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
         const csvText = await res.text();
