@@ -40,13 +40,27 @@
   <script>
     const SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
     const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,'').trim();
-    let all=JSON.parse(localStorage.getItem('cachedFlashcards')||'[]'),active=[],deck=localStorage.getItem('selectedDeck')||'ALL',idx=0,back=false,tx=0,ty=0,swiped=false;
+    let all=JSON.parse(localStorage.getItem('cachedFlashcards')||'[]'),active=[],deck=localStorage.getItem('selectedDeck')||'ALL',idx=0,back=false,tx=0,ty=0,swiped=false,activeRec=null;
+
+    const isHome=window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
+    if(isHome)$('mic').style.display='none';
 
     const img=new Image();img.src='./Brazil.png';
     img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#009c3b';ctx.fillRect(0,0,512,512);const s=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,512,512);$('appIcon').href=c.toDataURL('image/png')};
 
     const speak=()=>{if(!active.length||!('speechSynthesis'in window))return;speechSynthesis.cancel();const raw=back?active[idx].back:active[idx].front,u=new SpeechSynthesisUtterance(raw.replace(/\//g,back?' ou ':' or '));u.lang=back?'pt-BR':'en-US';u.rate=.9;speechSynthesis.speak(u)};
-    const practice=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||!active.length)return($('sts').textContent='Speech check unavailable');const r=new SR();r.lang='pt-BR';r.maxAlternatives=3;$('mic').classList.add('on');$('mic').textContent='🛑 Listening...';$('res').style.display='none';r.onresult=e=>{const heard=Array.from(e.results[0]).map(x=>x.transcript),ok=heard.some(h=>active[idx].back.split('/').map(norm).some(t=>norm(h)===t||norm(h).includes(t)));$('res').style.display='block';$('res').className=`res ${ok?'ok':'no'}`;$('res').textContent=ok?`✅ "${heard[0]}"`:`❌ Heard: "${heard[0]}"`;if(ok&&!back){back=true;render(false)}};r.onerror=e=>($('sts').textContent=`Mic: ${e.error}`);r.onend=()=>{$('mic').classList.remove('on');$('mic').textContent='🎤 Practice'};r.start()};
+    const practice=()=>{
+      if(activeRec){activeRec.stop();return}
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR||!active.length)return($('sts').textContent='Open in Safari to use Practice mic');
+      if('speechSynthesis'in window)speechSynthesis.cancel();
+      const r=new SR();activeRec=r;r.lang='pt-BR';r.maxAlternatives=3;
+      $('mic').classList.add('on');$('mic').textContent='🛑 Listening...';$('res').style.display='none';
+      r.onresult=e=>{const heard=Array.from(e.results[0]).map(x=>x.transcript),ok=heard.some(h=>active[idx].back.split('/').map(norm).some(t=>norm(h)===t||norm(h).includes(t)));$('res').style.display='block';$('res').className=`res ${ok?'ok':'no'}`;$('res').textContent=ok?`✅ "${heard[0]}"`:`❌ Heard: "${heard[0]}"`;if(ok&&!back){back=true;render(false)}};
+      r.onerror=e=>{if(e.error!=='aborted')$('sts').textContent=`Mic: ${e.error}`};
+      r.onend=()=>{activeRec=null;$('mic').classList.remove('on');$('mic').textContent='🎤 Practice'};
+      r.start();
+    };
     const render=(hide=true)=>{if(hide)$('res').style.display='none';if(!active.length){$('meta').textContent='0 cards';$('txt').textContent='No cards';return}idx=(idx+active.length)%active.length;const c=active[idx];$('txt').textContent=back?c.back:c.front;$('meta').textContent=`Card ${idx+1} of ${active.length} • ${c.deck} (${back?'Back':'Front'})`};
     const filter=(reset=true)=>{active=deck==='ALL'?[...all]:all.filter(c=>c.deck===deck);if(reset){idx=0;back=false}render()};
     const buildDecks=()=>{const list=[...new Set(all.map(c=>c.deck))];$('sel').innerHTML=`<option value="ALL">All Cards (${all.length})</option>`+list.map(d=>`<option value="${d}">${d} (${all.filter(c=>c.deck===d).length})</option>`).join('');if(deck!=='ALL'&&!list.includes(deck))deck='ALL';$('sel').value=deck;filter(false)};
