@@ -5,136 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portuguese (Brazil) Flashcards</title>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 40px 16px;
-      min-height: 100vh;
-      box-sizing: border-box;
-      background: #0f172a;
-      color: #ffffff;
-    }
-    h1 {
-      text-align: center;
-      color: #ffdf00;
-      margin-bottom: 20px;
-    }
-    .deck-bar {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      color: #ffffff;
-    }
-    select {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 2px solid #ffdf00;
-      font-size: 0.95rem;
-      font-weight: 600;
-      background: #002776;
-      color: #ffffff;
-      cursor: pointer;
-    }
-    .card {
-      position: relative;
-      overflow: hidden;
-      background-color: #009c3b;
-      border: 4px solid #ffdf00;
-      border-radius: 16px;
-      padding: 36px 24px;
-      min-height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 1.65rem;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-      cursor: pointer;
-      user-select: none;
-      margin-bottom: 16px;
-      white-space: pre-wrap;
-      touch-action: pan-y;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-    .flag-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .card-text {
-      position: relative;
-      z-index: 1;
-      background: rgba(255, 255, 255, 0.92);
-      color: #002776;
-      padding: 12px 22px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      max-width: 85%;
-    }
-    .controls {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-    button {
-      padding: 12px 26px;
-      border: none;
-      border-radius: 10px;
-      background: #ffdf00;
-      color: #002776;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      transition: transform 0.1s ease;
-    }
-    button:active {
-      transform: scale(0.97);
-    }
-    .meta {
-      text-align: center;
-      color: #ffdf00;
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
-    }
-    .hint {
-      text-align: center;
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 0.8rem;
-      margin-bottom: 16px;
-    }
-    .status {
-      text-align: center;
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.7);
-      margin-top: 12px;
-      min-height: 1.2em;
-    }
-    .status.error {
-      color: #ffdf00;
-      font-weight: 600;
-    }
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 36px 16px; min-height: 100vh; box-sizing: border-box; background: #0f172a; color: #fff; }
+    h1 { text-align: center; color: #ffdf00; margin-bottom: 18px; }
+    .deck-bar { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px; }
+    select { padding: 8px 14px; border-radius: 8px; border: 2px solid #ffdf00; font-size: 0.95rem; font-weight: 600; background: #002776; color: #fff; cursor: pointer; }
+    .card { position: relative; overflow: hidden; background: #009c3b; border: 4px solid #ffdf00; border-radius: 16px; padding: 36px 24px; min-height: 210px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.65rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.4); cursor: pointer; user-select: none; margin-bottom: 16px; white-space: pre-wrap; touch-action: pan-y; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .flag-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .card-text { position: relative; z-index: 1; background: rgba(255,255,255,0.92); color: #002776; padding: 12px 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 85%; }
+    .controls { display: flex; justify-content: center; margin-bottom: 16px; }
+    button { padding: 12px 26px; border: none; border-radius: 10px; background: #ffdf00; color: #002776; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .meta { text-align: center; color: #ffdf00; font-weight: 600; font-size: 0.92rem; margin-bottom: 12px; }
+    .hint { text-align: center; color: rgba(255,255,255,0.8); font-size: 0.8rem; margin-bottom: 16px; }
+    .status { text-align: center; font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-top: 12px; min-height: 1.2em; }
+    .status.error { color: #ffdf00; font-weight: 600; }
   </style>
 </head>
 <body>
   <h1>Portuguese (Brazil)</h1>
-
   <div class="deck-bar">
     <label for="deckSelect"><strong>Deck:</strong></label>
-    <select id="deckSelect" onchange="changeDeck()">
-      <option value="ALL">All Cards</option>
-    </select>
+    <select id="deckSelect" onchange="changeDeck()"><option value="ALL">All Cards</option></select>
   </div>
-
   <div class="meta" id="meta">Loading...</div>
-
   <div class="card" id="card">
     <svg class="flag-bg" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
       <rect width="300" height="200" fill="#009c3b" />
@@ -144,23 +36,16 @@
     </svg>
     <span class="card-text" id="cardText">Loading flashcards...</span>
   </div>
-
   <div class="hint">Tap card to flip • Swipe left or right to switch cards</div>
-
-  <div class="controls">
-    <button onclick="shuffleCards()">Shuffle</button>
-  </div>
-
+  <div class="controls"><button onclick="shuffleCards()">Shuffle</button></div>
   <div class="status" id="status"></div>
 
   <script>
-    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
-
+    const SHEET_URL = 'https://google.com';
     let allCards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
     let activeCards = [];
     let selectedDeck = localStorage.getItem('selectedDeck') || 'ALL';
-    let index = 0;
-    let showBack = false;
+    let index = 0, showBack = false;
 
     function setStatus(msg, isError = false) {
       const el = document.getElementById('status');
@@ -171,7 +56,6 @@
     function updateDeckDropdown() {
       const select = document.getElementById('deckSelect');
       const decks = [...new Set(allCards.map(c => c.deck || 'General'))];
-
       select.innerHTML = `<option value="ALL">All Cards (${allCards.length})</option>`;
       decks.forEach(deck => {
         const count = allCards.filter(c => (c.deck || 'General') === deck).length;
@@ -180,26 +64,14 @@
         opt.textContent = `${deck} (${count})`;
         select.appendChild(opt);
       });
-
-      if (selectedDeck === 'ALL' || decks.includes(selectedDeck)) {
-        select.value = selectedDeck;
-      } else {
-        selectedDeck = 'ALL';
-        select.value = 'ALL';
-      }
+      if (selectedDeck === 'ALL' || decks.includes(selectedDeck)) select.value = selectedDeck;
+      else { selectedDeck = 'ALL'; select.value = 'ALL'; }
       filterDeck(false);
     }
 
-    function filterDeck(resetIndex = true) {
-      if (selectedDeck === 'ALL') {
-        activeCards = [...allCards];
-      } else {
-        activeCards = allCards.filter(c => (c.deck || 'General') === selectedDeck);
-      }
-      if (resetIndex) {
-        index = 0;
-        showBack = false;
-      }
+    function filterDeck(reset = true) {
+      activeCards = selectedDeck === 'ALL' ? [...allCards] : allCards.filter(c => (c.deck || 'General') === selectedDeck);
+      if (reset) { index = 0; showBack = false; }
       render();
     }
 
@@ -210,13 +82,8 @@
     }
 
     function render() {
-      const textEl = document.getElementById('cardText');
-      const metaEl = document.getElementById('meta');
-      if (!activeCards.length) {
-        metaEl.textContent = '0 cards loaded';
-        textEl.textContent = 'No cards in this deck';
-        return;
-      }
+      const textEl = document.getElementById('cardText'), metaEl = document.getElementById('meta');
+      if (!activeCards.length) { metaEl.textContent = '0 cards loaded'; textEl.textContent = 'No cards in this deck'; return; }
       if (index >= activeCards.length) index = 0;
       if (index < 0) index = activeCards.length - 1;
       const current = activeCards[index];
@@ -225,57 +92,25 @@
     }
 
     function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let cell = '';
-      let inQuotes = false;
-
+      const rows = []; let row = [], cell = '', inQuotes = false;
       for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
+        const ch = text[i], next = text[i + 1];
         if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            cell += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            cell += ch;
-          }
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            row.push(cell.trim());
-            cell = '';
-          } else if (ch === '\r' && next === '\n') {
-            row.push(cell.trim());
-            rows.push(row);
-            row = [];
-            cell = '';
-            i++;
-          } else if (ch === '\n' || ch === '\r') {
-            row.push(cell.trim());
-            rows.push(row);
-            row = [];
-            cell = '';
-          } else {
-            cell += ch;
-          }
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+          else cell += ch;
         }
       }
-      if (cell.length > 0 || row.length > 0) {
-        row.push(cell.trim());
-        rows.push(row);
-      }
-
+      if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
       const parsed = [];
       rows.forEach((cols, i) => {
-        const front = (cols[0] || '').trim();
-        const back = (cols[1] || '').trim();
-        const deck = (cols[2] || '').trim() || 'General';
-
+        const front = (cols[0] || '').trim(), back = (cols[1] || '').trim(), deck = (cols[2] || '').trim() || 'General';
         if (front && back) {
           if (i === 0 && front.toLowerCase() === 'front' && back.toLowerCase() === 'back') return;
           parsed.push({ front, back, deck });
@@ -287,26 +122,14 @@
     async function syncFromSheet() {
       setStatus('Syncing...');
       const targetUrl = SHEET_URL + '&t=' + Date.now();
-
       try {
         let res = await fetch(targetUrl).catch(() => null);
-        if (!res || !res.ok) {
-          res = await fetch('https://allorigins.win' + encodeURIComponent(targetUrl));
-        }
+        if (!res || !res.ok) res = await fetch('https://allorigins.win' + encodeURIComponent(targetUrl));
         if (!res.ok) throw new Error('HTTP ' + res.status);
-
         const csvText = await res.text();
-        if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
-          setStatus('Sync error: received webpage instead of CSV.', true);
-          return;
-        }
-
+        if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) { setStatus('Sync error: received webpage instead of CSV.', true); return; }
         const freshCards = parseCSV(csvText);
-        if (!freshCards.length) {
-          setStatus('No valid cards found in sheet.', true);
-          return;
-        }
-
+        if (!freshCards.length) { setStatus('No valid cards found in sheet.', true); return; }
         allCards = freshCards;
         localStorage.setItem('cachedFlashcards', JSON.stringify(allCards));
         updateDeckDropdown();
@@ -323,9 +146,7 @@
         const j = Math.floor(Math.random() * (i + 1));
         [activeCards[i], activeCards[j]] = [activeCards[j], activeCards[i]];
       }
-      index = 0;
-      showBack = false;
-      render();
+      index = 0; showBack = false; render();
     }
 
     function flipCard() { if (activeCards.length) { showBack = !showBack; render(); } }
@@ -333,8 +154,34 @@
     function prevCard() { if (activeCards.length) { index--; showBack = false; render(); } }
 
     const cardEl = document.getElementById('card');
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let swiped = false;
+    let touchStartX = 0, touchStartY = 0, swiped = false;
 
     cardEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+      swiped = false;
+    }, { passive: true });
+
+    cardEl.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true;
+        cardEl.style.transform = dx < 0 ? 'translateX(-18px)' : 'translateX(18px)';
+        cardEl.style.opacity = '0.6';
+        setTimeout(() => {
+          if (dx < 0) nextCard(); else prevCard();
+          cardEl.style.transform = 'translateX(0)';
+          cardEl.style.opacity = '1';
+        }, 120);
+      }
+    }, { passive: true });
+
+    cardEl.addEventListener('click', () => { if (!swiped) flipCard(); swiped = false; });
+
+    updateDeckDropdown();
+    syncFromSheet();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+  </script>
+</body>
+</html>
