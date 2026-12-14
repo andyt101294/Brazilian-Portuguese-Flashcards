@@ -197,7 +197,7 @@
         updateDeckDropdown();
         setStatus(`Synced ${allCards.length} cards • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
       } catch (err) {
-        setStatus('Offline mode (showing saved cards)');
+        setStatus('Offline mode: ' + err.message);
         updateDeckDropdown();
       }
     }
