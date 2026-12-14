@@ -1,14 +1,15 @@
-const CACHE_NAME = 'flashcards-offline-v24';
+const CACHE_NAME = 'flashcards-offline-v32';
+const ASSETS = [
+  './',
+  './index.html',
+  'https://wikimedia.org'
+];
 
-// Cache the app shell on install
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html']))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
-// Delete any old cached versions when updated
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -18,10 +19,9 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first strategy: grab latest version when online, fall back to cache when offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith(self.location.origin)) return;
+  if (event.request.url.includes('https://google.com') || event.request.url.includes('allorigins.win')) return;
 
   event.respondWith(
     fetch(event.request)
