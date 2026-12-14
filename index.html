@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Google Sheets Flashcards</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; background: #f6f7f9; color: #1a1a1a; }
+    .card { background: #fff; border-radius: 12px; padding: 36px 24px; min-height: 160px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.4rem; box-shadow: 0 4px 14px rgba(0,0,0,0.08); cursor: pointer; user-select: none; margin-bottom: 16px; }
+    .controls, .sync-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 0.95rem; cursor: pointer; }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    input[type="text"] { flex: 1; min-width: 220px; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; }
+    .meta { text-align: center; color: #555; font-size: 0.9rem; margin-bottom: 12px; }
+    .status { text-align: center; font-size: 0.85rem; color: #059669; margin-top: 8px; min-height: 1.2em; }
+    .status.error { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <h1>Flashcards</h1>
+  <div class="meta" id="meta">Waiting for Google Sheet...</div>
+  <div class="card" id="card" onclick="flipCard()">Paste your published Google Sheet CSV link below</div>
+
+  <div class="controls">
+    <button class="secondary" onclick="prevCard()">Previous</button>
+    <button class="secondary" onclick="flipCard()">Flip</button>
+    <button class="secondary" onclick="nextCard()">Next</button>
+    <button class="secondary" onclick="shuffleCards()">Shuffle</button>
+  </div>
+
+  <div class="sync-row">
+    <input type="text" id="sheetUrl" placeholder="Paste published Google Sheet CSV URL here..." />
+    <button onclick="saveAndSync()">Sync Now</button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <script>
+    // Optional: Paste your CSV link inside the quotes below so it's built into the file
+    const DEFAULT_SHEET_URL = '';
+
+    let cards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
+    let savedUrl = localStorage.getItem('googleSheetCsvUrl') || DEFAULT_SHEET_URL;
+    let index = 0;
+    let showBack = false;
+
+    document.getElementById('sheetUrl').value = savedUrl;
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = isError ? 'status error' : 'status';
+    }
+
+    function render() {
+      const cardEl = document.getElementById('card');
+      const metaEl = document.getElementById('meta');
+      if (!cards.length) {
+        metaEl.textContent = '0 cards loaded';
+        cardEl.textContent = 'Paste your published Google Sheet CSV link below';
+        return;
+      }
+      if (index >= cards.length) index = 0;
+      if (index < 0) index = cards.length - 1;
+      const current = cards[index];
+      cardEl.textContent = showBack ? current.back : current.front;
+      metaEl.textContent = `Card ${index + 1} of ${cards.length} (${showBack ? 'Back' : 'Front'})`;
+    }
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/);
+      const parsed = [];
+      lines.forEach((line, i) => {
+        if (!line.trim()) return;
+        const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s =>
+          s.replace(/^"|"$/g, '').replace(/""/g, '"').trim()
+        );
+        if (cols.length >= 2 && cols[0] && cols[1]) {
+          if (i === 0 && cols[0].toLowerCase() === 'front' && cols[1].toLowerCase() === 'back') return;
+          parsed.push({ front: cols[0], back: cols[1] });
+        }
+      });
+      return parsed;
+    }
+
+    async function syncFromSheet(url) {
+      if (!url) return;
+      setStatus('Syncing with Google Sheets...');
+      try {
+        // Cache-busting timestamp ensures fresh edits appear immediately
+        const fetchUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+        const res = await fetch(fetchUrl);
+        if (!res.ok) throw new Error('Could not reach sheet');
+        const csvText = await res.text();
+        const freshCards = parseCSV(csvText);
+
+        if (!freshCards.length) {
+          setStatus('Connected, but no valid two-column rows were found.', true);
+          return;
+        }
+
+        cards = freshCards;
+        localStorage.setItem('cachedFlashcards', JSON.stringify(cards));
+        index = 0;
+        showBack = false;
+        render();
+        setStatus(`Synced ${cards.length} cards (${new Date().toLocaleTimeString()})`);
+      } catch (err) {
+        setStatus('Sync failed. Make sure the link is published as CSV.', true);
+        render();
+      }
+    }
+
+    function saveAndSync() {
+      const url = document.getElementById('sheetUrl').value.trim();
+      if (!url) return;
+      localStorage.setItem('googleSheetCsvUrl', url);
+      syncFromSheet(url);
+    }
+
+    function shuffleCards() {
+      if (cards.length < 2) return;
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      index = 0;
+      showBack = false;
+      render();
+    }
+
+    function flipCard() { if (cards.length) { showBack = !showBack; render(); } }
+    function nextCard() { if (cards.length) { index++; showBack = false; render(); } }
+    function prevCard() { if (cards.length) { index--; showBack = false; render(); } }
+
+    // Render cached cards immediately for offline support, then fetch live updates
+    render();
+    if (savedUrl) syncFromSheet(savedUrl);
+  </script>
+</body>
+</html>
