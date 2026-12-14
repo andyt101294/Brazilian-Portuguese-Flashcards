@@ -12,13 +12,12 @@
       padding: 40px 16px;
       min-height: 100vh;
       box-sizing: border-box;
-      background: linear-gradient(160deg, #009c3b 0%, #007a2f 100%);
+      background: #0f172a;
       color: #ffffff;
     }
     h1 {
       text-align: center;
       color: #ffdf00;
-      text-shadow: 0 2px 6px rgba(0, 39, 118, 0.35);
       margin-bottom: 20px;
     }
     .deck-bar {
@@ -40,25 +39,43 @@
       cursor: pointer;
     }
     .card {
-      background: #ffffff;
-      color: #002776;
+      position: relative;
+      overflow: hidden;
+      background-color: #009c3b;
       border: 4px solid #ffdf00;
       border-radius: 16px;
       padding: 36px 24px;
-      min-height: 180px;
+      min-height: 210px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 1.6rem;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 39, 118, 0.25);
+      font-size: 1.65rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
       cursor: pointer;
       user-select: none;
       margin-bottom: 16px;
       white-space: pre-wrap;
       touch-action: pan-y;
       transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .flag-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .card-text {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.92);
+      color: #002776;
+      padding: 12px 22px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      max-width: 85%;
     }
     .controls {
       display: flex;
@@ -74,7 +91,7 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 39, 118, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       transition: transform 0.1s ease;
     }
     button:active {
@@ -89,14 +106,14 @@
     }
     .hint {
       text-align: center;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.8);
       font-size: 0.8rem;
       margin-bottom: 16px;
     }
     .status {
       text-align: center;
       font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.7);
       margin-top: 12px;
       min-height: 1.2em;
     }
@@ -117,7 +134,17 @@
   </div>
 
   <div class="meta" id="meta">Loading...</div>
-  <div class="card" id="card">Loading flashcards...</div>
+
+  <div class="card" id="card">
+    <svg class="flag-bg" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="300" height="200" fill="#009c3b" />
+      <polygon points="150,18 278,100 150,182 22,100" fill="#ffdf00" />
+      <circle cx="150" cy="100" r="52" fill="#002776" />
+      <path d="M 98 92 Q 150 76 202 106" stroke="#ffffff" stroke-width="8" fill="none" />
+    </svg>
+    <span class="card-text" id="cardText">Loading flashcards...</span>
+  </div>
+
   <div class="hint">Tap card to flip • Swipe left or right to switch cards</div>
 
   <div class="controls">
@@ -127,7 +154,7 @@
   <div class="status" id="status"></div>
 
   <script>
-    const SHEET_URL = 'https://google.com';
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
 
     let allCards = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]');
     let activeCards = [];
@@ -183,17 +210,17 @@
     }
 
     function render() {
-      const cardEl = document.getElementById('card');
+      const textEl = document.getElementById('cardText');
       const metaEl = document.getElementById('meta');
       if (!activeCards.length) {
         metaEl.textContent = '0 cards loaded';
-        cardEl.textContent = 'No cards in this deck';
+        textEl.textContent = 'No cards in this deck';
         return;
       }
       if (index >= activeCards.length) index = 0;
       if (index < 0) index = activeCards.length - 1;
       const current = activeCards[index];
-      cardEl.textContent = showBack ? current.back : current.front;
+      textEl.textContent = showBack ? current.back : current.front;
       metaEl.textContent = `Card ${index + 1} of ${activeCards.length} • ${current.deck || 'General'} (${showBack ? 'Back' : 'Front'})`;
     }
 
@@ -264,8 +291,7 @@
       try {
         let res = await fetch(targetUrl).catch(() => null);
         if (!res || !res.ok) {
-          const proxy = ['https://allorigins.win', 'raw?url='].join('/');
-          res = await fetch(proxy + encodeURIComponent(targetUrl));
+          res = await fetch('https://allorigins.win' + encodeURIComponent(targetUrl));
         }
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
@@ -306,27 +332,9 @@
     function nextCard() { if (activeCards.length) { index++; showBack = false; render(); } }
     function prevCard() { if (activeCards.length) { index--; showBack = false; render(); } }
 
-    // Touch swipe & tap handling
     const cardEl = document.getElementById('card');
     let touchStartX = 0;
     let touchStartY = 0;
     let swiped = false;
 
     cardEl.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
-      swiped = false;
-    }, { passive: true });
-
-    cardEl.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      const dy = e.changedTouches[0].screenY - touchStartY;
-
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-        swiped = true;
-        cardEl.style.transform = dx < 0 ? 'translateX(-18px)' : 'translateX(18px)';
-        cardEl.style.opacity = '0.6';
-        setTimeout(() => {
-          if (dx < 0) nextCard();
-          else prevCard();
-          cardEl.style.transform = 'translateX(0)';
