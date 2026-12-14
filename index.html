@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Portuguese (Brazil) Flashcards</title>
+  <title>Portuguese (Brazil)</title>
+  <link rel="apple-touch-icon" href="./Brazil.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Portuguese" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -55,7 +60,7 @@
   </main>
 
   <script>
-    const SHEET_URL = 'https://google.com';
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
     const $ = id => document.getElementById(id);
     let all = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]'), active = [], deck = localStorage.getItem('selectedDeck') || 'ALL';
     let idx = 0, back = false, tx = 0, ty = 0, swiped = false;
