@@ -18,13 +18,13 @@
     select { padding: 5px 10px; border-radius: 8px; border: 2px solid #ffdf00; font-size: 0.88rem; font-weight: 600; background: #002776; color: #fff; }
     .meta { text-align: center; color: #ffdf00; font-weight: 600; font-size: 0.85rem; }
     .card {
-      position: relative; overflow: hidden; flex: 1; min-height: 0; background: #009c3b; border: 4px solid #ffdf00;
-      border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center; text-align: center;
-      font-size: 1.65rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.4); cursor: pointer; user-select: none;
-      white-space: pre-wrap; touch-action: none; transition: transform 0.15s ease, opacity 0.15s ease;
+      position: relative; overflow: hidden; flex: 1; min-height: 0;
+      background: #009c3b url('https://wikimedia.org') center / cover no-repeat;
+      border: 4px solid #ffdf00; border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 1.65rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      cursor: pointer; user-select: none; white-space: pre-wrap; touch-action: none; transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .flag { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .text { position: relative; z-index: 1; background: rgba(0,156,59,0.95); color: #ffdf00; border: 2px solid #ffdf00; padding: 10px 20px; border-radius: 12px; max-width: 88%; }
+    .text { position: relative; z-index: 1; background: rgba(0,156,59,0.92); color: #ffdf00; border: 2px solid #ffdf00; padding: 10px 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); max-width: 88%; }
     .bot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .hint { color: rgba(255,255,255,0.8); font-size: 0.75rem; }
     .btns { display: flex; gap: 12px; }
@@ -46,15 +46,7 @@
       <div class="deck"><label for="deckSel"><strong>Deck:</strong></label><select id="deckSel"><option value="ALL">All Cards</option></select></div>
     </header>
     <div class="meta" id="meta">Loading...</div>
-    <div class="card" id="card">
-      <svg class="flag" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
-        <rect width="300" height="200" fill="#009c3b" />
-        <polygon points="150,18 278,100 150,182 22,100" fill="#ffdf00" />
-        <circle cx="150" cy="100" r="52" fill="#002776" />
-        <path d="M 98 92 Q 150 76 202 106" stroke="#fff" stroke-width="8" fill="none" />
-      </svg>
-      <span class="text" id="txt">Loading flashcards...</span>
-    </div>
+    <div class="card" id="card"><span class="text" id="txt">Loading flashcards...</span></div>
     <footer class="bot">
       <div class="hint">Tap to flip • Swipe left/right to switch</div>
       <div class="btns"><button class="speak" id="spk">🔊 Speak</button><button id="shf">Shuffle</button></div>
@@ -63,7 +55,7 @@
   </main>
 
   <script>
-    const URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQehyNkfFf4ilDWImBA8rbun7K_IXysTs92opeae7JQq4I4IBYpSP99SeJEfeaWvnMCiAJScFPw20Gx/pub?output=csv';
+    const URL = 'https://google.com';
     const $ = id => document.getElementById(id);
     let all = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]'), active = [], deck = localStorage.getItem('selectedDeck') || 'ALL';
     let idx = 0, back = false, tx = 0, ty = 0, swiped = false;
