@@ -19,12 +19,12 @@
     .meta { text-align: center; color: #ffdf00; font-weight: 600; font-size: 0.85rem; }
     .card {
       position: relative; overflow: hidden; flex: 1; min-height: 0;
-      background: #009c3b url('https://wikimedia.org') center / cover no-repeat;
+      background: #009c3b url('https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg') center / cover no-repeat;
       border: 4px solid #ffdf00; border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center;
       text-align: center; font-size: 1.65rem; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
       cursor: pointer; user-select: none; white-space: pre-wrap; touch-action: none; transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .text { position: relative; z-index: 1; background: rgba(0,156,59,0.92); color: #ffdf00; border: 2px solid #ffdf00; padding: 10px 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); max-width: 88%; }
+    .text { position: relative; z-index: 1; background: rgba(0,156,59,0.9); color: #ffdf00; border: 2px solid #ffdf00; padding: 10px 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); max-width: 88%; }
     .bot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .hint { color: rgba(255,255,255,0.8); font-size: 0.75rem; }
     .btns { display: flex; gap: 12px; }
@@ -55,7 +55,7 @@
   </main>
 
   <script>
-    const URL = 'https://google.com';
+    const SHEET_URL = 'https://google.com';
     const $ = id => document.getElementById(id);
     let all = JSON.parse(localStorage.getItem('cachedFlashcards') || '[]'), active = [], deck = localStorage.getItem('selectedDeck') || 'ALL';
     let idx = 0, back = false, tx = 0, ty = 0, swiped = false;
@@ -112,7 +112,7 @@
 
     async function sync() {
       $('sts').textContent = 'Syncing...';
-      const target = `${URL}&t=${Date.now()}`;
+      const target = `${SHEET_URL}&t=${Date.now()}`;
       try {
         let res = await fetch(target).catch(() => null);
         if (!res || !res.ok) res = await fetch(`https://allorigins.win{encodeURIComponent(target)}`);
