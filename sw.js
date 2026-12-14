@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcards-offline-v21';
+const CACHE_NAME = 'flashcards-offline-v23';
 
 // Cache the app shell on install
 self.addEventListener('install', (event) => {
